@@ -1,5 +1,6 @@
 .venv/
 .env
+financial_data/
 
 __pycache__/
 *.py[cod]
