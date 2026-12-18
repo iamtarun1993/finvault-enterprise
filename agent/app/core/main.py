@@ -5,7 +5,7 @@ from ingestion import Parser, Chunker
 
 
 def generate_embeddings():
-    file_path = "../data/FY26_Q4_Consolidated_Financial_Statements.pdf"
+    file_path = "../financial_data/FY26_Q4_Consolidated_Financial_Statements.pdf"
     parser = Parser(file_path)
     documents = parser.load_pdf()
 
