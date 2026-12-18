@@ -7,3 +7,5 @@ langchain-cohere
 langchain-groq
 qdrant_client
 docling-core[chunking]
+fastapi
+fastapi[standard]
