@@ -8,15 +8,13 @@ from app.models.rag_trace import RagTrace
 
 def generate_embeddings(file_path: str):
     rag_ingestion_state = RagIngestionState(file_path=file_path)
-    parser = Parser(
-        rag_ingestion_state=rag_ingestion_state)
-    parser.load_pdf()
+    parser = Parser()
+    parser.fetched_documents_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
 
     chunker = Chunker(
-        rag_ingestion_state=rag_ingestion_state,
         chunk_size=100,
         chunk_overlap=25)
-    chunker.split_pdf()
+    chunker.split_doc_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
 
     embeddings_client = EmbeddingsClient()
     embeddings_client.generate_vectors_for_documents(
