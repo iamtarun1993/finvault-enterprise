@@ -29,7 +29,7 @@ wheels = [
 ]
 
 [[package]]
-name = "agent-app"
+name = "agent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
