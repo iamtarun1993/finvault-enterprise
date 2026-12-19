@@ -1,6 +1,7 @@
 import os
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
+from app.models.embedding_generator import EmbeddingGenerator
 
 class Settings:
     def __init__(self):
@@ -22,7 +23,13 @@ class VectorStore:
                 vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
             )
 
-    def upsert_vector(self, vectors, documents):
+    def store_vector_in_database(self, embedding_generator: EmbeddingGenerator):
+        vectors = embedding_generator.vectors
+        documents = embedding_generator.splitted_documents
+        self._upsert_vector(vectors, documents)
+
+
+    def _upsert_vector(self, vectors, documents):
         print("Upsert vector: Started...")
         points = []
         for index, vector in enumerate(vectors):
