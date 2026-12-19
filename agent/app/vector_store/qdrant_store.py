@@ -2,6 +2,7 @@ import os
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_trace import RagTrace
 
 class Settings:
     def __init__(self):
@@ -66,3 +67,14 @@ class VectorStore:
             context += chunk + "\n"
 
         return context
+
+    def _generate_context_from_documents(self, documents):
+        context = ""
+        for point in documents.points:
+            chunk = point.payload["original_text"]
+            context += chunk + "\n"
+        return context
+
+    def context_for_rag_trace(self, rag_trace: RagTrace):
+        rag_trace.retrieved_documents = self._query_points(rag_trace.question_embedding)
+        rag_trace.retrieved_context = self._generate_context_from_documents(rag_trace.retrieved_documents)

@@ -12,4 +12,4 @@ class EmbeddingsInput(BaseModel):
 @router.post("/embeddings")
 def create_embedding(input: EmbeddingsInput):
     res = generate_embeddings(input.file_path)
-    return {"status": res}
+    return {"response": res}

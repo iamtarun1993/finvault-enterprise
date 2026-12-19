@@ -3,6 +3,7 @@ from app.vector_store import VectorStore
 from app.llm import Prompts, Synthesizer
 from app.ingestion import Parser, Chunker
 from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_trace import RagTrace
 
 
 def generate_embeddings(file_path: str):
@@ -27,14 +28,16 @@ def generate_embeddings(file_path: str):
     return "embedding generated successfully"
 
 def answer_question(query: str, isStream: bool = False)->str:
+    rag_trace = RagTrace(question=query)
+
     embeddings_client = EmbeddingsClient()
-    embedded_query = embeddings_client.embed_query(query)
+    embeddings_client.embed_query_for_rag_trace(rag_trace=rag_trace)
 
     vector_store = VectorStore()
-    context = vector_store.generate_context(embedded_query)
+    vector_store.context_for_rag_trace(rag_trace=rag_trace)
 
     prompt = Prompts()
-    generated_prompt = prompt.get_rag_retrieval_prompt(query=query, context=context)
+    prompt.prompt_for_rag_trace(rag_trace=rag_trace)
 
     synthesizer = Synthesizer()
 
@@ -43,5 +46,6 @@ def answer_question(query: str, isStream: bool = False)->str:
         # for content in synthesizer.stream_response(generated_prompt):
         #     print(content, end="", flush=True)
     else:
-        return synthesizer.generate_response(prompt=generated_prompt)
+        synthesizer.answer_for_rag_trace(rag_trace=rag_trace)
+        return rag_trace.answer
 
