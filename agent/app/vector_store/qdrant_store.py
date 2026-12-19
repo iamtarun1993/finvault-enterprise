@@ -1,7 +1,7 @@
 import os
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
-from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
 
 class Settings:
@@ -24,9 +24,9 @@ class VectorStore:
                 vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
             )
 
-    def store_vector_in_database(self, embedding_generator: EmbeddingGenerator):
-        vectors = embedding_generator.vectors
-        documents = embedding_generator.splitted_documents
+    def store_vector_in_database(self, rag_ingestion_state: RagIngestionState):
+        vectors = rag_ingestion_state.vectors
+        documents = rag_ingestion_state.splitted_documents
         self._upsert_vector(vectors, documents)
 
 

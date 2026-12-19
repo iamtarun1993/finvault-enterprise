@@ -2,29 +2,29 @@ from app.embeddings import EmbeddingsClient
 from app.vector_store import VectorStore
 from app.llm import Prompts, Synthesizer
 from app.ingestion import Parser, Chunker
-from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
 
 
 def generate_embeddings(file_path: str):
-    embedding_generator = EmbeddingGenerator(file_path=file_path)
+    rag_ingestion_state = RagIngestionState(file_path=file_path)
     parser = Parser(
-        embedding_generator=embedding_generator)
+        rag_ingestion_state=rag_ingestion_state)
     parser.load_pdf()
 
     chunker = Chunker(
-        embedding_generator=embedding_generator,
+        rag_ingestion_state=rag_ingestion_state,
         chunk_size=100,
         chunk_overlap=25)
     chunker.split_pdf()
 
     embeddings_client = EmbeddingsClient()
     embeddings_client.generate_vectors_for_documents(
-        embedding_generator=embedding_generator)
+        rag_ingestion_state=rag_ingestion_state)
 
     vector_store = VectorStore()
     vector_store.store_vector_in_database(
-        embedding_generator=embedding_generator)
+        rag_ingestion_state=rag_ingestion_state)
     return "embedding generated successfully"
 
 def answer_question(query: str, isStream: bool = False)->str:

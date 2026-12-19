@@ -1,11 +1,11 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
-from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_ingestion_state import RagIngestionState
 
 
 class Chunker:
-    def __init__(self, embedding_generator: EmbeddingGenerator, chunk_size=1000, chunk_overlap=250):
-        self.embedding_generator = embedding_generator
+    def __init__(self, rag_ingestion_state: RagIngestionState, chunk_size=1000, chunk_overlap=250):
+        self.rag_ingestion_state = rag_ingestion_state
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
         self.splitter = RecursiveCharacterTextSplitter(
@@ -16,7 +16,7 @@ class Chunker:
 
     def split_pdf(self):
         print("Splitting document: Started...")
-        splitted_doc = self.splitter.split_documents(self.embedding_generator.fetched_documents)
-        self.embedding_generator.splitted_documents = splitted_doc
+        splitted_doc = self.splitter.split_documents(self.rag_ingestion_state.fetched_documents)
+        self.rag_ingestion_state.splitted_documents = splitted_doc
         print("Splitting document: COMPLETED...")
 

@@ -1,7 +1,7 @@
 from langchain_cohere import CohereEmbeddings
 import os
 from langchain_core.documents import Document
-from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
 
 
@@ -22,8 +22,8 @@ class EmbeddingsClient:
         print("Embedding document: COMPLETED...")
         return vectors
 
-    def generate_vectors_for_documents(self, embedding_generator: EmbeddingGenerator):
-        embedding_generator.vectors = self._embed_documents(embedding_generator.splitted_documents)
+    def generate_vectors_for_documents(self, rag_ingestion_state: RagIngestionState):
+        rag_ingestion_state.vectors = self._embed_documents(rag_ingestion_state.splitted_documents)
 
 
     def embed_query(self, query: str):

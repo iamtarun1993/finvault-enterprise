@@ -1,14 +1,14 @@
 from langchain_docling import DoclingLoader
 from langchain_core.documents import Document
-from app.models.embedding_generator import EmbeddingGenerator
+from app.models.rag_ingestion_state import RagIngestionState
 
 class Parser:
-    def __init__(self, embedding_generator: EmbeddingGenerator):
-        self.embedding_generator = embedding_generator
+    def __init__(self, rag_ingestion_state: RagIngestionState):
+        self.rag_ingestion_state = rag_ingestion_state
 
     def load_pdf(self):
         print("Loading document: STARTED...")
-        loader = DoclingLoader(self.embedding_generator.file_path)
+        loader = DoclingLoader(self.rag_ingestion_state.file_path)
         pdf_documents = loader.load()
-        self.embedding_generator.fetched_documents = pdf_documents
+        self.rag_ingestion_state.fetched_documents = pdf_documents
         print("Loading document: COMPLETED...")
