@@ -3,6 +3,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
+import uuid
 
 class Settings:
     def __init__(self):
@@ -32,16 +33,17 @@ class VectorStore:
 
 
     def _upsert_vector(self, vectors, documents, meta_data):
+        dumped_metadata = meta_data.model_dump()
         points = []
         for index, vector in enumerate(vectors):
             payload = {
                 **documents[index].metadata,
-                "internal_meta_data": meta_data.model_dump(),
+                "internal_meta_data": dumped_metadata,
                 "original_text": documents[index].page_content
             }
 
             point = PointStruct(
-                id = index,
+                id = uuid.uuid4(),
                 vector = vector,
                 payload = payload
             )
