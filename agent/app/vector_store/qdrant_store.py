@@ -1,6 +1,9 @@
 import os
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
+from app.models.rag_ingestion_state import RagIngestionState
+from app.models.rag_trace import RagTrace
+import uuid
 
 class Settings:
     def __init__(self):
@@ -22,17 +25,25 @@ class VectorStore:
                 vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
             )
 
-    def upsert_vector(self, vectors, documents):
-        print("Upsert vector: Started...")
+    def store_vector_in_database(self, rag_ingestion_state: RagIngestionState):
+        vectors = rag_ingestion_state.vectors
+        documents = rag_ingestion_state.splitted_documents
+        meta_data = rag_ingestion_state.meta_data
+        self._upsert_vector(vectors, documents, meta_data)
+
+
+    def _upsert_vector(self, vectors, documents, meta_data):
+        dumped_metadata = meta_data.model_dump()
         points = []
         for index, vector in enumerate(vectors):
             payload = {
-                **documents[index].metadata, 
+                **documents[index].metadata,
+                "internal_meta_data": dumped_metadata,
                 "original_text": documents[index].page_content
             }
 
             point = PointStruct(
-                id = index,
+                id = uuid.uuid4(),
                 vector = vector,
                 payload = payload
             )
@@ -59,3 +70,14 @@ class VectorStore:
             context += chunk + "\n"
 
         return context
+
+    def _generate_context_from_documents(self, documents):
+        context = ""
+        for point in documents.points:
+            chunk = point.payload["original_text"]
+            context += chunk + "\n"
+        return context
+
+    def context_for_rag_trace(self, rag_trace: RagTrace):
+        rag_trace.retrieved_documents = self._query_points(rag_trace.question_embedding)
+        rag_trace.retrieved_context = self._generate_context_from_documents(rag_trace.retrieved_documents)
