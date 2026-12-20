@@ -11,9 +11,12 @@ def generate_embeddings(file_path: str):
     parser = Parser()
     parser.fetched_documents_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
 
+    synthesizer = Synthesizer()
+    synthesizer.ingestion_meta_data(rag_ingestion_state=rag_ingestion_state)
+
     chunker = Chunker(
-        chunk_size=100,
-        chunk_overlap=25)
+        chunk_size=1000,
+        chunk_overlap=250)
     chunker.split_doc_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
 
     embeddings_client = EmbeddingsClient()

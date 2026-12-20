@@ -27,15 +27,16 @@ class VectorStore:
     def store_vector_in_database(self, rag_ingestion_state: RagIngestionState):
         vectors = rag_ingestion_state.vectors
         documents = rag_ingestion_state.splitted_documents
-        self._upsert_vector(vectors, documents)
+        meta_data = rag_ingestion_state.meta_data
+        self._upsert_vector(vectors, documents, meta_data)
 
 
-    def _upsert_vector(self, vectors, documents):
-        print("Upsert vector: Started...")
+    def _upsert_vector(self, vectors, documents, meta_data):
         points = []
         for index, vector in enumerate(vectors):
             payload = {
-                **documents[index].metadata, 
+                **documents[index].metadata,
+                "internal_meta_data": meta_data.model_dump(),
                 "original_text": documents[index].page_content
             }
 
