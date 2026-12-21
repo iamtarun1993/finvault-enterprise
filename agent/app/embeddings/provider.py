@@ -1,7 +1,6 @@
 from langchain_cohere import CohereEmbeddings
 import os
 from langchain_core.documents import Document
-from app.models.rag_ingestion_state import RagIngestionState
 from cohere.errors import TooManyRequestsError
 import time
 
@@ -13,7 +12,7 @@ class EmbeddingsClient:
             cohere_api_key=os.getenv("COHERE_API_KEY")
         )
 
-    def _embed_documents(self, documents: list[Document]):
+    def embed_documents(self, documents: list[Document]):
         print("Embedding documents: Started...")
         texts = []
         for chunk in documents:
@@ -39,10 +38,6 @@ class EmbeddingsClient:
         
         print("Embedding document: COMPLETED...")
         return vectors
-
-    def generate_vectors_for_documents(self, rag_ingestion_state: RagIngestionState):
-        rag_ingestion_state.vectors = self._embed_documents(rag_ingestion_state.splitted_documents)
-
 
     def embed_query(self, query: str):
         query_embeddings = self.cohere_client.embed_query(query)

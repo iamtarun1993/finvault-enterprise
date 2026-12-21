@@ -1,7 +1,6 @@
 import os
 from qdrant_client import QdrantClient, models
 from qdrant_client.models import VectorParams, Distance, PointStruct
-from app.models.rag_ingestion_state import RagIngestionState
 import uuid
 
 class VectorStore:
@@ -10,6 +9,8 @@ class VectorStore:
         self.DIMENSION = 1536
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
         self._ensure_collections()
+        points, _ = self.qdrant_client.scroll(collection_name=self.COLLECTION_NAME, limit=1, with_payload=True)
+
 
 
     def _ensure_collections(self) -> None:
@@ -20,14 +21,7 @@ class VectorStore:
                 vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
             )
 
-    def store_vector_in_database(self, rag_ingestion_state: RagIngestionState):
-        vectors = rag_ingestion_state.vectors
-        documents = rag_ingestion_state.splitted_documents
-        meta_data = rag_ingestion_state.meta_data
-        self._upsert_vector(vectors, documents, meta_data)
-
-
-    def _upsert_vector(self, vectors, documents, meta_data):
+    def upsert_vector(self, vectors, documents, meta_data):
         dumped_metadata = meta_data.model_dump()
         points = []
         for index, vector in enumerate(vectors):
@@ -44,7 +38,6 @@ class VectorStore:
             )
             points.append(point)
 
-        # self.qdrant_client.upsert(collection_name=self.COLLECTION_NAME, points=points)
         self.qdrant_client.upload_points(
             collection_name=self.COLLECTION_NAME,
             points=points,

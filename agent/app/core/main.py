@@ -30,25 +30,18 @@ def file_validation(files: list[str]):
 def generate_embeddings(file_path: str):
     print("generating embeddings for file", file_path)
     rag_ingestion_state = RagIngestionState(file_path=file_path)
-    parser = Parser()
-    parser.fetched_documents_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
 
-    synthesizer = Synthesizer()
-    synthesizer.ingestion_meta_data(rag_ingestion_state=rag_ingestion_state)
-
-    chunker = Chunker(
-        chunk_size=1000,
-        chunk_overlap=250)
-    chunker.split_doc_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
-
-
-    embeddings_client = EmbeddingsClient()
-    embeddings_client.generate_vectors_for_documents(
-        rag_ingestion_state=rag_ingestion_state)
+    rag_ingestion_state.generate_fetched_documents()
+    rag_ingestion_state.generate_meta_data()
+    rag_ingestion_state.generate_splitted_doc()
+    rag_ingestion_state.generate_vectors()
 
     vector_store = VectorStore()
-    vector_store.store_vector_in_database(
-        rag_ingestion_state=rag_ingestion_state)
+    vector_store.upsert_vector(
+        vectors = rag_ingestion_state.vectors,
+        documents = rag_ingestion_state.splitted_documents,
+        meta_data= rag_ingestion_state.meta_data
+    )
     return "embedding generated successfully"
 
 def answer_question(query: str, isStream: bool = False)->str:
@@ -68,8 +61,6 @@ def answer_question(query: str, isStream: bool = False)->str:
         #     print(content, end="", flush=True)
     else:
         rag_trace.generate_answer()
-        internal_point = [item.payload for item in rag_trace.retrieved_documents.points]
-        internal_meta_data = [i["internal_meta_data"] for i in internal_point]
-        return {"answer": rag_trace, "internal_meta_data": internal_meta_data}
-        # return rag_trace
+        # return {"answer": rag_trace.answer, "rag_trace": rag_trace, "internal_meta_data": internal_point}
+        return rag_trace.answer
 
