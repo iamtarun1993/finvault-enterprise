@@ -1,13 +1,8 @@
 import os
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.models.rag_ingestion_state import RagIngestionState
-from app.models.rag_trace import RagTrace
 import uuid
-
-class Settings:
-    def __init__(self):
-        pass
 
 class VectorStore:
     def __init__(self):
@@ -38,7 +33,7 @@ class VectorStore:
         for index, vector in enumerate(vectors):
             payload = {
                 **documents[index].metadata,
-                "internal_meta_data": dumped_metadata,
+                **dumped_metadata,
                 "original_text": documents[index].page_content
             }
 
@@ -57,32 +52,18 @@ class VectorStore:
         )
         print("Upsert vector: Completed...")
 
-    def _query_points(self, embedded_query):
+    def query_points(self, embedded_query, query_filter=None):
         results = self.qdrant_client.query_points(
             collection_name=self.COLLECTION_NAME,
             query = embedded_query,
             limit = 5,
+            query_filter = query_filter,
             with_payload = True
         )
 
         return results
 
-    def generate_context(self, embedded_query):
-        results = self._query_points(embedded_query)
-        context = ""
-        for point in results.points:
-            chunk = point.payload["original_text"]
-            context += chunk + "\n"
 
-        return context
+        
 
-    def _generate_context_from_documents(self, documents):
-        context = ""
-        for point in documents.points:
-            chunk = point.payload["original_text"]
-            context += chunk + "\n"
-        return context
-
-    def context_for_rag_trace(self, rag_trace: RagTrace):
-        rag_trace.retrieved_documents = self._query_points(rag_trace.question_embedding)
-        rag_trace.retrieved_context = self._generate_context_from_documents(rag_trace.retrieved_documents)
+   

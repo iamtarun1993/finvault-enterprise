@@ -4,7 +4,7 @@ from app.llm import Prompts, Synthesizer
 from app.ingestion import Parser, Chunker
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
-import logging
+from app.models.rag_meta_data import RagMetaData
 
 
 def file_validation(files: list[str]):
@@ -32,21 +32,14 @@ def generate_embeddings(file_path: str):
     rag_ingestion_state = RagIngestionState(file_path=file_path)
     parser = Parser()
     parser.fetched_documents_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
-    print("=======================================")
-    print(f"total fetched documents length : {len(rag_ingestion_state.fetched_documents)}")
 
     synthesizer = Synthesizer()
     synthesizer.ingestion_meta_data(rag_ingestion_state=rag_ingestion_state)
-
-    print("///////////////////////////////////////")
-    print(f"meta_data: {rag_ingestion_state.meta_data.model_dump()}")
 
     chunker = Chunker(
         chunk_size=1000,
         chunk_overlap=250)
     chunker.split_doc_in_rag_ingestion_state(rag_ingestion_state=rag_ingestion_state)
-    print("-------------------------------------------")
-    print(f"total splitted documents length : {len(rag_ingestion_state.splitted_documents)}")
 
 
     embeddings_client = EmbeddingsClient()
@@ -61,22 +54,22 @@ def generate_embeddings(file_path: str):
 def answer_question(query: str, isStream: bool = False)->str:
     rag_trace = RagTrace(question=query)
 
-    embeddings_client = EmbeddingsClient()
-    embeddings_client.embed_query_for_rag_trace(rag_trace=rag_trace)
+    rag_trace.generate_filter_meta_data()
 
-    vector_store = VectorStore()
-    vector_store.context_for_rag_trace(rag_trace=rag_trace)
-
-    prompt = Prompts()
-    prompt.prompt_for_rag_trace(rag_trace=rag_trace)
-
-    synthesizer = Synthesizer()
+    rag_trace.query_filter = rag_trace.filter_meta_data.generate_query_filter()
+    rag_trace.generate_question_embedding()
+    rag_trace.generate_retrieved_documents()
+    rag_trace.generate_retrieved_context()
+    rag_trace.generate_final_prompt()
 
     if isStream:
         pass
         # for content in synthesizer.stream_response(generated_prompt):
         #     print(content, end="", flush=True)
     else:
-        synthesizer.answer_for_rag_trace(rag_trace=rag_trace)
-        return rag_trace.answer
+        rag_trace.generate_answer()
+        internal_point = [item.payload for item in rag_trace.retrieved_documents.points]
+        internal_meta_data = [i["internal_meta_data"] for i in internal_point]
+        return {"answer": rag_trace, "internal_meta_data": internal_meta_data}
+        # return rag_trace
 
