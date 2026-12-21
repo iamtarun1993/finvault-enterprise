@@ -9,7 +9,6 @@ class VectorStore:
         self.DIMENSION = 1536
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
         self._ensure_collections()
-        points, _ = self.qdrant_client.scroll(collection_name=self.COLLECTION_NAME, limit=1, with_payload=True)
 
 
 
