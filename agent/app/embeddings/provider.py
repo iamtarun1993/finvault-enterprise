@@ -3,6 +3,8 @@ import os
 from langchain_core.documents import Document
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
+from cohere.errors import TooManyRequestsError
+import time
 
 
 class EmbeddingsClient:
@@ -18,7 +20,24 @@ class EmbeddingsClient:
         for chunk in documents:
             texts.append(chunk.page_content)
 
-        vectors = self.cohere_client.embed_documents(texts)
+        batch_size = 90
+        vectors = []
+
+        for i in range(0, len(texts), batch_size):
+            batch_text = texts[i : i + batch_size]
+
+            while True:
+                try:
+                    batch_vector = self.cohere_client.embed_documents(batch_text)
+                    vectors.extend(batch_vector)
+                    break
+                except TooManyRequestsError:
+                    print("Rate limit hit. Waiting 60 seconds...")
+                    time.sleep(60) # wait for 60 seconds
+
+            time.sleep(0.7) #Sleep ~0.7 seconds between calls to stay safely under 100 calls/min
+
+        
         print("Embedding document: COMPLETED...")
         return vectors
 

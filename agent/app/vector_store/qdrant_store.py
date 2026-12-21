@@ -49,7 +49,12 @@ class VectorStore:
             )
             points.append(point)
 
-        self.qdrant_client.upsert(collection_name=self.COLLECTION_NAME, points=points)
+        # self.qdrant_client.upsert(collection_name=self.COLLECTION_NAME, points=points)
+        self.qdrant_client.upload_points(
+            collection_name=self.COLLECTION_NAME,
+            points=points,
+            batch_size=100
+        )
         print("Upsert vector: Completed...")
 
     def _query_points(self, embedded_query):

@@ -1,15 +1,32 @@
-from fastapi import APIRouter
-from app.core.main import generate_embeddings
+from fastapi import APIRouter, BackgroundTasks
+from app.core.main import file_validation, generate_embeddings
 from pydantic import BaseModel
 
-router = APIRouter()
-
+router = APIRouter(
+    prefix="/embeddings"
+)
 
 class EmbeddingsInput(BaseModel):
-    file_path: str
+    files: list[str]
 
 
-@router.post("/embeddings")
-def create_embedding(input: EmbeddingsInput):
-    res = generate_embeddings(input.file_path)
-    return {"response": res}
+@router.post("/upload")
+def create_embedding(input: EmbeddingsInput, background_task: BackgroundTasks):
+    files = input.files
+
+    file_validator = file_validation(files)
+    valid_files = file_validator["valid_files"]
+
+    response = {
+        "messages": f"Embeddings getting generated for {len(valid_files)} files",
+        **file_validator
+    }
+
+    for file in valid_files:
+        background_task.add_task(generate_embeddings, file_path=file)
+
+    return {"response": response}
+
+@router.post("/all")
+def sync_embeddings():
+    pass
