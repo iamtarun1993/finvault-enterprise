@@ -28,5 +28,6 @@ class RagIngestionState(BaseModel):
     def generate_splitted_doc(self):
         self.splitted_documents = Chunker().split_documents(self.fetched_documents)
 
+
     def generate_vectors(self):
         self.vectors = EmbeddingsClient().embed_documents(self.splitted_documents)

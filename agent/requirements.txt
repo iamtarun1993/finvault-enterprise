@@ -9,3 +9,4 @@ qdrant_client
 docling-core[chunking]
 fastapi
 fastapi[standard]
+langchain_huggingface
