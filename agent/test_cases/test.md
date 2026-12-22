@@ -1,0 +1,1 @@
+1. Embeddings fetched the company name as "amazon.com inc" but user asking question about "amazon" so in query_filter its failing
