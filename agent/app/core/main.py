@@ -32,14 +32,9 @@ def generate_embeddings(file_path: str):
     rag_ingestion_state = RagIngestionState(file_path=file_path)
 
     rag_ingestion_state.generate_fetched_documents()
-    print("------------------- generate_fetched_documents")
     rag_ingestion_state.generate_meta_data()
-    print("------------------- generate_meta_data")
     rag_ingestion_state.generate_splitted_doc()
-    print("------------------- generate_splitted_doc")
     rag_ingestion_state.generate_vectors()
-    print("------------------- generate_vectors")
-
 
     vector_store = VectorStore()
     vector_store.upsert_vector(
