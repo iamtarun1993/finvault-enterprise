@@ -65,6 +65,5 @@ def answer_question(query: str, isStream: bool = False)->str:
         #     print(content, end="", flush=True)
     else:
         rag_trace.generate_answer()
-        # return {"answer": rag_trace.answer, "rag_trace": rag_trace, "internal_meta_data": internal_point}
         return rag_trace.answer
 
