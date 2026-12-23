@@ -6,7 +6,7 @@ import uuid
 class VectorStore:
     def __init__(self):
         self.qdrant_client = QdrantClient(url=os.getenv("QDRANT_DB_URL"))
-        self.DIMENSION = 1536
+        self.DIMENSION = int(os.getenv("VECTOR_DIMENSION"))
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
         self._ensure_collections()
 
