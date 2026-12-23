@@ -6,7 +6,6 @@ from app.embeddings.cohere import CohereProvider
 class EmbeddingsClient:
     def __init__(self):
         embedding_provider = os.getenv("EMBEDDING_PROVIDER")
-        print("embedding")
         if embedding_provider == "voyage":
             self.provider = VoyageProvider()
         elif embedding_provider == "cohere":

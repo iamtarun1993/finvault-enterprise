@@ -16,6 +16,7 @@ class CohereProvider():
     
         for i in range(0, len(texts), batch_size):
             batch_text = texts[i : i + batch_size]
+            print(f"Processing embedding for {i} - {i + batch_size} out of {len(texts)}")
 
             while True:
                 try:
