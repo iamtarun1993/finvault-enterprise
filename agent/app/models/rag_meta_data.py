@@ -4,7 +4,9 @@ from qdrant_client import models
 
 
 class RagMetaData(BaseModel):
-    company: str = Field(description="Name of the company for which financial document is given")
+    company: str = Field(
+        description="Name of the company for which financial document is given"
+    )
     doc_type: Literal["10-Q", "10-K"] | None = Field(
         default=None,
         description="Type of the doc, only can be `10-Q` or `10-K`",

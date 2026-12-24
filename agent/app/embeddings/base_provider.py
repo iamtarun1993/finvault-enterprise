@@ -24,7 +24,7 @@ class BaseProvider():
                     retrieved_vectors = self.embeddingsCache.get_data(batch_text)
                     if len(retrieved_vectors) == len(batch_text):
                         vectors.extend(retrieved_vectors)
-                        print("fetching vector from cache DB")                        
+                        print("fetching vector from cache DB")           
                         is_skipping_vector_gen = True
                         break
                     else:

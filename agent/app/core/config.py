@@ -2,11 +2,13 @@ import os
 
 class DevelopmentConfig():
     EMBEDDING_PROVIDER = "voyage"
-    EMBEDDING_MODEL = os.getenv("VOYAGE_EMBED_MODEL")
+    EMBEDDING_MODEL = "voyage-4"
+    VECTOR_DIMENSION = 1024
 
 class ProductionConfig():
     EMBEDDING_PROVIDER = "cohere"
-    EMBEDDING_MODEL = os.getenv("COHERE_EMBED_MODEL")
+    EMBEDDING_MODEL = "embed-v4.0"
+    VECTOR_DIMENSION = 1536
 
 
 def get_config():

@@ -2,11 +2,12 @@ from langchain_voyageai import VoyageAIEmbeddings
 from voyageai.error import RateLimitError
 import os 
 from app.embeddings.base_provider import BaseProvider
+from app.core.config import config
 
 class VoyageProvider(BaseProvider):
     def __init__(self):
         self.provider = VoyageAIEmbeddings(
-            model= os.getenv("VOYAGE_EMBED_MODEL")
+            model=config.EMBEDDING_MODEL
         )
 
         super().__init__(

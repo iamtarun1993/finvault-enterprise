@@ -1,12 +1,13 @@
 import os
 from qdrant_client import QdrantClient, models
 from qdrant_client.models import VectorParams, Distance, PointStruct
+from app.core.config import config
 import uuid
 
 class VectorStore:
     def __init__(self):
         self.qdrant_client = QdrantClient(url=os.getenv("QDRANT_DB_URL"))
-        self.DIMENSION = int(os.getenv("VECTOR_DIMENSION"))
+        self.DIMENSION = config.VECTOR_DIMENSION
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
         self._ensure_collections()
         self.__create_collection_index()
