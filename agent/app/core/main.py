@@ -49,6 +49,7 @@ def answer_question(query: str, isStream: bool = False)->str:
     rag_trace.generate_question_embedding()
     rag_trace.generate_retrieved_documents()
     rag_trace.generate_retrieved_context()
+    return rag_trace
     rag_trace.generate_final_prompt()
 
     if isStream:
@@ -57,5 +58,5 @@ def answer_question(query: str, isStream: bool = False)->str:
         #     print(content, end="", flush=True)
     else:
         rag_trace.generate_answer()
-        return rag_trace.answer
+        return rag_trace
 

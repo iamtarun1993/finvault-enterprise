@@ -9,8 +9,7 @@ class VectorStore:
         self.DIMENSION = int(os.getenv("VECTOR_DIMENSION"))
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
         self._ensure_collections()
-
-
+        self.__create_collection_index()
 
     def _ensure_collections(self) -> None:
         if not self.qdrant_client.collection_exists(self.COLLECTION_NAME):
@@ -19,6 +18,17 @@ class VectorStore:
                 collection_name=self.COLLECTION_NAME,
                 vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
             )
+
+    def __create_collection_index(self):
+        self.qdrant_client.create_payload_index(
+            collection_name=self.COLLECTION_NAME,
+            field_name="company",
+            field_schema=models.TextIndexParams(
+                type="text",
+                tokenizer=models.TokenizerType.WORD,
+                lowercase=True,  # Makes queries case-insensitive
+            ),
+        )
 
     def upsert_vector(self, vectors, documents, meta_data):
         dumped_metadata = meta_data.model_dump()

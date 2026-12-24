@@ -24,11 +24,11 @@ class BaseProvider():
                     retrieved_vectors = self.embeddingsCache.get_data(batch_text)
                     if len(retrieved_vectors) == len(batch_text):
                         vectors.extend(retrieved_vectors)
-                        print("skipping vector generation")
+                        print("fetching vector from cache DB")                        
                         is_skipping_vector_gen = True
                         break
                     else:
-                        print("generating vector generation")
+                        print("generating vector by embed model")
                         batch_vector = self.provider.embed_documents(batch_text)
                         self.embeddingsCache.save_data(
                             texts = batch_text,
