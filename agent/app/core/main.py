@@ -1,10 +1,6 @@
-from app.embeddings import EmbeddingsClient
 from app.vector_store import VectorStore
-from app.llm import Prompts, Synthesizer
-from app.ingestion import Parser, Chunker
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
-from app.models.rag_meta_data import RagMetaData
 
 
 def file_validation(files: list[str]):
@@ -35,6 +31,7 @@ def generate_embeddings(file_path: str):
     rag_ingestion_state.generate_meta_data()
     rag_ingestion_state.generate_splitted_doc()
     rag_ingestion_state.generate_vectors()
+
 
     vector_store = VectorStore()
     vector_store.upsert_vector(
