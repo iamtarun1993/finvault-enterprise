@@ -47,6 +47,14 @@ class RagTrace(BaseModel):
         )
 
     def generate_filter_meta_data(self):
+        self.filter_meta_data = RagMetaData(
+            company="Apple",
+            doc_type="10-Q",
+            fiscal_year=2005,
+            fiscal_quarter="Q2"
+        )
+
+    def generate_filter_meta_data_temp(self):
         self.filter_meta_data = Synthesizer().generate_structure_output(
             query = self.question,
             structured_output=RagMetaData

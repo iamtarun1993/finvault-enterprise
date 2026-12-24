@@ -17,6 +17,14 @@ class RagIngestionState(BaseModel):
         self.fetched_documents = Parser().load_pdf(file_path=self.file_path)
 
     def generate_meta_data(self):
+        self.meta_data = RagMetaData(
+            company="Apple",
+            doc_type="10-Q",
+            fiscal_year=2005,
+            fiscal_quarter="Q2"
+        )
+
+    def generate_meta_data_temp(self):
         fetched_documents = self.fetched_documents[:5]
 
         context = ""
@@ -26,7 +34,7 @@ class RagIngestionState(BaseModel):
         self.meta_data =  Synthesizer().generate_structure_output(query=context, structured_output=RagMetaData)
 
     def generate_splitted_doc(self):
-        self.splitted_documents = Chunker().split_documents(self.fetched_documents)
+        self.splitted_documents = Chunker(chunk_size=100, chunk_overlap=25).split_documents(self.fetched_documents)
 
 
     def generate_vectors(self):
