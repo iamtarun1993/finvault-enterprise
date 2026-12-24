@@ -3,12 +3,13 @@ from cohere.errors import TooManyRequestsError
 import os
 
 from app.embeddings.base_provider import BaseProvider
+from app.core.config import config
 
 
 class CohereProvider(BaseProvider):
     def __init__(self):
         self.provider = CohereEmbeddings(
-            model=os.getenv("COHERE_EMBED_MODEL"), 
+            model = config.EMBEDDING_MODEL, 
             cohere_api_key=os.getenv("COHERE_API_KEY")
         )
 
