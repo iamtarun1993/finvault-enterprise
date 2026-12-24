@@ -3,10 +3,11 @@ from langchain_core.documents import Document
 from app.embeddings.cache import EmbeddingsCache
 from app.embeddings.voyage import VoyageProvider
 from app.embeddings.cohere import CohereProvider
+from app.core.config import config
 
 class EmbeddingsClient:
     def __init__(self):
-        embedding_provider = os.getenv("EMBEDDING_PROVIDER")
+        embedding_provider = config.EMBEDDING_PROVIDER
         if embedding_provider == "voyage":
             self.provider = VoyageProvider()
         elif embedding_provider == "cohere":

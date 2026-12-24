@@ -2,6 +2,7 @@ import sqlite3
 from pydantic import BaseModel, Field
 import hashlib
 import json
+from app.core.config import config
 
 class EmbeddingsInput(BaseModel):
     cache_key: str = Field()
@@ -12,8 +13,7 @@ class EmbeddingsCache:
     def __init__(self, db_path: str = "embedding_cache.db"):
         self._connection = sqlite3.connect(db_path)
         self._table_name = "embeddings"
-        # TODO: change model name later
-        self._model_name = "embed-v4.0"
+        self._model_name = config.EMBEDDING_MODEL
         self.__create_table()
 
 
@@ -77,18 +77,9 @@ class EmbeddingsCache:
 
         self.__insert_data_in_db(embedding_inputs=embedding_input_list)
 
-    # def get_data(self, texts: list[str]):
-    #     cache_keys = [self.get_cache_key(chunk_text=text) for text in texts]
-    #     data = self.__query_vector_json_in_db(keys=cache_keys)
-    #     vectors = json.loads(data)
-    #     return vectors
-
     def get_data(self, texts: list[str]) -> list[list[float] | None]:
         cache_keys = [self.get_cache_key(chunk_text=text) for text in texts]
         cached_map = self.__query_vector_json_in_db(keys=cache_keys)
-        print("--------------")
-        print(cached_map)
-        print("//////////////////////")
         return [cached_map[key] for key in cache_keys if key in cached_map]
 
 
