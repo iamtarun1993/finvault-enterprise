@@ -1,3 +1,4 @@
+from app.reranker.base_reranker import ReRanker
 from app.vector_store import VectorStore
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
@@ -48,6 +49,7 @@ def answer_question(query: str, isStream: bool = False)->str:
     rag_trace.query_filter = rag_trace.filter_meta_data.generate_query_filter()
     rag_trace.generate_question_embedding()
     rag_trace.generate_retrieved_documents()
+    rag_trace.generate_reranked_documents()
     rag_trace.generate_retrieved_context()
     rag_trace.generate_final_prompt()
 
@@ -57,5 +59,5 @@ def answer_question(query: str, isStream: bool = False)->str:
         #     print(content, end="", flush=True)
     else:
         rag_trace.generate_answer()
-        return rag_trace.answer
+        return rag_trace
 

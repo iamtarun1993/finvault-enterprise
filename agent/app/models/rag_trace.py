@@ -1,13 +1,14 @@
 from pydantic import BaseModel, Field
 from typing import Optional
 from langchain_core.documents import Document
+from app.reranker.base_reranker import ReRanker
 from app.models.rag_meta_data import RagMetaData
 from qdrant_client import models
 from app.embeddings import EmbeddingsClient
 from app.vector_store import VectorStore
 from app.llm.prompts import Prompts
 from app.llm.synthesizer import Synthesizer
-from qdrant_client.models import Filter
+from qdrant_client.models import Filter, ScoredPoint
 
 class RagTrace(BaseModel):
     question: str = Field(
@@ -17,8 +18,12 @@ class RagTrace(BaseModel):
         description="Embedded question",
         default=""
     )
-    retrieved_documents: list[Document] = Field(
+    retrieved_documents: list[ScoredPoint] = Field(
         description="Retrieved documents for the question", 
+        default=[]
+    )
+    reranked_documents : list[Document] = Field(
+        description="Reranked documents",
         default=[]
     )
     retrieved_context: str = Field(
@@ -60,8 +65,9 @@ class RagTrace(BaseModel):
 
     def generate_retrieved_context(self):
         context = ""
-        for point in self.retrieved_documents.points:
-            chunk = point.payload["original_text"]
+        documents = self.reranked_documents or self.retrieved_documents
+        for document in documents:
+            chunk = document.payload["original_text"]
             context += chunk + "\n"
         self.retrieved_context = context
 
@@ -81,3 +87,27 @@ class RagTrace(BaseModel):
             query = self.question,
             structured_output=RagMetaData
         )
+
+
+    def generate_reranked_documents(self):
+        reRanker = ReRanker()
+
+        contents = []
+        for document in self.retrieved_documents:
+            doc = document.payload["original_text"]
+            contents.append(doc)
+
+        results = reRanker.rerank_documents(
+            documents = contents,
+            query = self.question,
+            top_k = 5
+        )
+
+        ordered_documents = []
+        for result in results:
+            index = result.index
+            ordered_documents.append(self.retrieved_documents[index])
+
+        self.reranked_documents = ordered_documents
+
+

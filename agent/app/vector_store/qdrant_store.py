@@ -103,8 +103,8 @@ class VectorStore:
                 )
             ],
             query = models.FusionQuery(fusion=models.Fusion.RRF),
-            limit = 5,
+            limit = 10,
             with_payload = True
         )
 
-        return results
+        return results.points
