@@ -1,4 +1,3 @@
-from app.reranker.base_reranker import ReRanker
 from app.vector_store import VectorStore
 from app.models.rag_ingestion_state import RagIngestionState
 from app.models.rag_trace import RagTrace
@@ -59,5 +58,5 @@ def answer_question(query: str, isStream: bool = False)->str:
         #     print(content, end="", flush=True)
     else:
         rag_trace.generate_answer()
-        return rag_trace
+        return rag_trace.answer
 

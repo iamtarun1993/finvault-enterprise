@@ -22,8 +22,8 @@ class RagTrace(BaseModel):
         description="Retrieved documents for the question", 
         default=[]
     )
-    reranked_documents : list[Document] = Field(
-        description="Reranked documents",
+    reranked_documents : list[ScoredPoint] = Field(
+        description="Re ranked documents from retrieved documents",
         default=[]
     )
     retrieved_context: str = Field(
