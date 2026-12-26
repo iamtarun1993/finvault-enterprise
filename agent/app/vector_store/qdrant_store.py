@@ -1,6 +1,5 @@
 import os
 from qdrant_client import QdrantClient, models
-from qdrant_client.models import VectorParams, Distance, PointStruct
 from app.core.config import config
 import uuid
 
@@ -9,6 +8,8 @@ class VectorStore:
         self.qdrant_client = QdrantClient(url=os.getenv("QDRANT_DB_URL"))
         self.DIMENSION = config.VECTOR_DIMENSION
         self.COLLECTION_NAME = os.getenv("QDRANT_DB_COLLECTION_NAME")
+        self.DENSE_VECTOR_NAME = "dense"
+        self.SPARSE_VECTOR_NAME = "sparse"
         self._ensure_collections()
         self.__create_collection_index()
 
@@ -17,7 +18,15 @@ class VectorStore:
             print("Creating Collection...")
             self.qdrant_client.create_collection(
                 collection_name=self.COLLECTION_NAME,
-                vectors_config=VectorParams(size=self.DIMENSION, distance=Distance.COSINE)
+                vectors_config={
+                    self.DENSE_VECTOR_NAME: models.VectorParams(
+                        size=self.DIMENSION, 
+                        distance=models.Distance.COSINE
+                    )},
+                sparse_vectors_config={
+                    self.SPARSE_VECTOR_NAME: 
+                    models.SparseVectorParams(modifier=models.Modifier.IDF)
+                    }
             )
 
     def __create_collection_index(self):
@@ -41,9 +50,15 @@ class VectorStore:
                 "original_text": documents[index].page_content
             }
 
-            point = PointStruct(
+            point = models.PointStruct(
                 id = uuid.uuid4(),
-                vector = vector,
+                vector = {
+                    self.DENSE_VECTOR_NAME: vector,
+                    self.SPARSE_VECTOR_NAME: models.Document(
+                        text = documents[index].page_content, 
+                        model = config.SPARSE_VECTOR_ALGO
+                    )
+                },
                 payload = payload
             )
             points.append(point)
@@ -55,9 +70,10 @@ class VectorStore:
         )
         print("Upsert vector: Completed...")
 
-    def query_points(self, embedded_query, query_filter=None):
+    def query_dense_points(self, embedded_query, query_filter=None):
         results = self.qdrant_client.query_points(
             collection_name=self.COLLECTION_NAME,
+            using=self.DENSE_VECTOR_NAME,
             query = embedded_query,
             limit = 5,
             query_filter = query_filter,
@@ -66,7 +82,29 @@ class VectorStore:
 
         return results
 
+    def hybrid_search_points(self, query: str, embedded_query: list[float], query_filter = None):
+        results = self.qdrant_client.query_points(
+            collection_name=self.COLLECTION_NAME,
+            prefetch=[
+                models.Prefetch(
+                    query = embedded_query,
+                    using = self.DENSE_VECTOR_NAME,
+                    filter = query_filter,
+                    limit = 20
+                ),
+                models.Prefetch(
+                    query = models.Document(
+                        text = query,
+                        model = config.SPARSE_VECTOR_ALGO
+                    ),
+                    filter = query_filter,
+                    using = self.SPARSE_VECTOR_NAME,
+                    limit = 20,
+                )
+            ],
+            query = models.FusionQuery(fusion=models.Fusion.RRF),
+            limit = 5,
+            with_payload = True
+        )
 
-        
-
-   
+        return results
