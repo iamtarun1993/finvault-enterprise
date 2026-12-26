@@ -70,9 +70,10 @@ class VectorStore:
         )
         print("Upsert vector: Completed...")
 
-    def query_points(self, embedded_query, query_filter=None):
+    def query_dense_points(self, embedded_query, query_filter=None):
         results = self.qdrant_client.query_points(
             collection_name=self.COLLECTION_NAME,
+            using=self.DENSE_VECTOR_NAME,
             query = embedded_query,
             limit = 5,
             query_filter = query_filter,
