@@ -46,10 +46,17 @@ class RagTrace(BaseModel):
         self.question_embedding = EmbeddingsClient().embed_query(query=self.question)
 
     def generate_retrieved_documents(self):
-        self.retrieved_documents = VectorStore().query_points(
+        # self.retrieved_documents = VectorStore().query_points(
+        #     embedded_query = self.question_embedding,
+        #     query_filter = self.query_filter
+        # )
+
+        self.retrieved_documents = VectorStore().hybrid_search_points(
+            query = self.question,
             embedded_query = self.question_embedding,
             query_filter = self.query_filter
         )
+
 
     def generate_retrieved_context(self):
         context = ""

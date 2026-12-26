@@ -1,1 +1,2 @@
 1. Embeddings fetched the company name as "amazon.com inc" but user asking question about "amazon" so in query_filter its failing
+2. "what is impact of ASC 825 for amazon?" failing because of keyword search
