@@ -1,7 +1,7 @@
 # Changelog
 
 Project changes are listed in chronological order. This history starts with the
-initial project scaffold.
+initial project scaffold. 
 
 ## 2026-12-26
 
