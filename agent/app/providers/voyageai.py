@@ -5,7 +5,7 @@ class VoyageAIProvider():
     def __init__(self):
         self.provider = voyageai.Client()
 
-    def rerank_documents(self, documents: list[Document], query, top_k):
+    def rerank_documents(self, documents: list[str], query: str, top_k: int):
         re_ranked_docs = self.provider.rerank(
             documents = documents,
             query =  query,
