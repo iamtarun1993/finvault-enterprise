@@ -48,6 +48,7 @@ def answer_question(query: str, isStream: bool = False)->str:
     rag_trace.query_filter = rag_trace.filter_meta_data.generate_query_filter()
     rag_trace.generate_question_embedding()
     rag_trace.generate_retrieved_documents()
+    rag_trace.generate_reranked_documents()
     rag_trace.generate_retrieved_context()
     rag_trace.generate_final_prompt()
 
