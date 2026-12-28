@@ -1,7 +1,21 @@
 # Changelog
 
 Project changes are listed in chronological order. This history starts with the
-initial project scaffold. 
+initial project scaffold.
+
+## 2026-12-27
+
+### Add reranking to question answering (`2ebd8e3`)
+
+- Added provider-based reranking with Voyage `rerank-3` and Cohere
+  `rerank-v3.5` implementations, selected according to the configured
+  embedding provider.
+- Updated question answering to rerank the hybrid-search candidates and use
+  the top five results to build the answer context.
+- Increased the Qdrant hybrid-search candidate limit from five to ten before
+  reranking.
+- Return the retrieved Qdrant points from hybrid search so reranked results can
+  be mapped back to their payloads.
 
 ## 2026-12-26
 
