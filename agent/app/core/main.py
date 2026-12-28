@@ -29,14 +29,13 @@ def generate_embeddings(file_path: str):
 
     rag_ingestion_state.generate_fetched_documents()
     rag_ingestion_state.generate_meta_data()
-    rag_ingestion_state.generate_splitted_doc()
     rag_ingestion_state.generate_vectors()
 
 
     vector_store = VectorStore()
     vector_store.upsert_vector(
         vectors = rag_ingestion_state.vectors,
-        documents = rag_ingestion_state.splitted_documents,
+        documents = rag_ingestion_state.fetched_documents,
         meta_data= rag_ingestion_state.meta_data
     )
     return "embedding generated successfully"

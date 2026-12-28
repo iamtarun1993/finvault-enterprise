@@ -92,6 +92,11 @@ class RagTrace(BaseModel):
     def generate_reranked_documents(self):
         reRanker = ReRanker()
 
+
+        if len(self.retrieved_documents) == 0:
+            self.reranked_documents = []
+            return
+
         contents = []
         for document in self.retrieved_documents:
             doc = document.payload["original_text"]

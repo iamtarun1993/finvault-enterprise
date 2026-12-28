@@ -12,7 +12,7 @@ class VoyageProvider(BaseProvider):
 
         super().__init__(
             provider = self.provider,
-            batch_size = 32,
+            batch_size = 5,
             sleep_time = 21,
             rate_limit_error = RateLimitError
         )
