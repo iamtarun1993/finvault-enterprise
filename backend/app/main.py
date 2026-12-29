@@ -1,5 +1,9 @@
 from fastapi import FastAPI, APIRouter
 import uvicorn
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 backend_app = FastAPI(title="Backend API")
 
@@ -17,10 +21,9 @@ def health_check():
 backend_app.include_router(api_router)
 
 def start_backend():
-    port = 8001
+    port = int(os.getenv("PORT", 8001))
     uvicorn.run(
-        "app.main:backend_app",
-        host="127.0.0.1",
+        app="app.main:backend_app",
         port=port,
         reload=True
     )
