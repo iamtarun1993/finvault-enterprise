@@ -4,9 +4,21 @@ load_dotenv()
 from fastapi import FastAPI, APIRouter
 import uvicorn
 import os
-from app.db.session import ensure_database_exits
+from app.db.session import ensure_database_exits, engine
+from app.db.base import Base
+import app.models # Automatically loads all models registered in app/models/__init__.py
 
-backend_app = FastAPI(title="Backend API")
+
+async def lifespan(app: FastAPI):
+    ensure_database_exits()
+    Base.metadata.create_all(bind=engine)  
+    yield
+
+
+backend_app = FastAPI(
+    title="Backend API",
+    lifespan=lifespan
+    )
 
 api_router = APIRouter(
     prefix="/api"
@@ -22,7 +34,7 @@ def health_check():
 backend_app.include_router(api_router)
 
 def start_backend():
-    ensure_database_exits()
+
     port = int(os.getenv("PORT", 8001))
     uvicorn.run(
         app="app.main:backend_app",
