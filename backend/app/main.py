@@ -36,9 +36,7 @@ def health_check():
 
 backend_app.include_router(api_router)
 
-
 def start_backend():
-
     port = int(os.getenv("BACKEND_PORT", 8001))
     uvicorn.run(
         app="app.main:backend_app",

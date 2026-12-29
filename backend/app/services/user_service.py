@@ -55,9 +55,9 @@ def login_user(userLogin: UserLogin, session: Session):
     if not existing_user:
         raise HTTPException(status_code=401, detail="User not found")
 
-    is_password_same = verify_password(userLogin.password, existing_user.hashed_password)
+    is_password_matched = verify_password(userLogin.password, existing_user.hashed_password)
 
-    if is_password_same == False:
+    if is_password_matched == False:
         raise HTTPException(status_code=401, detail="Email and password mismatch")
 
     access_token = generate_access_token(existing_user)
