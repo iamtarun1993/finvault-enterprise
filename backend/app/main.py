@@ -1,9 +1,10 @@
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI, APIRouter
 import uvicorn
-from dotenv import load_dotenv
 import os
-
-load_dotenv()
+from app.database import ensure_database_exits
 
 backend_app = FastAPI(title="Backend API")
 
@@ -21,6 +22,7 @@ def health_check():
 backend_app.include_router(api_router)
 
 def start_backend():
+    ensure_database_exits()
     port = int(os.getenv("PORT", 8001))
     uvicorn.run(
         app="app.main:backend_app",
