@@ -4,7 +4,7 @@ load_dotenv()
 from fastapi import FastAPI, APIRouter
 import uvicorn
 import os
-from app.database import ensure_database_exits
+from app.db.session import ensure_database_exits
 
 backend_app = FastAPI(title="Backend API")
 
