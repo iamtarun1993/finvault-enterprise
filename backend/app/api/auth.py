@@ -5,17 +5,20 @@ from app.schemas.user import NewUser, UserLogin
 from app.db.session import SessionDep
 
 
-router = APIRouter(
+authRouter = APIRouter(
     prefix="/auth"
 )
 
-@router.post("/register")
+@authRouter.post("/register")
 def register_user(new_user: NewUser, session: SessionDep):
-    user = create_user(new_user=new_user, session=session)
+    user = create_user(
+        new_user = new_user, 
+        session = session
+    )
 
     return {"response": user}
 
-@router.post("/login")
+@authRouter.post("/login")
 def login(user_login: UserLogin, session: SessionDep):
     res = login_user(user_login, session)
     return res
