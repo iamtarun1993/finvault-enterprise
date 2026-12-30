@@ -1,11 +1,11 @@
 from sqlalchemy.orm import Session
 from app.models.role import Role
-from sqlalchemy import Select
+from sqlalchemy import select
 from fastapi import HTTPException
 
 def get_role_by_name(name: str, session: Session):
     name = name.upper()
-    stmt = Select(Role).where(Role.name == name)
+    stmt = select(Role).where(Role.name == name)
     role = session.scalar(stmt)
     return role
 
@@ -14,10 +14,10 @@ def create_role(name: str, session: Session):
     if existing_role:
         raise HTTPException(status_code=400, detail="Role already created")
 
-    db_role = add_role(name, session)
+    db_role = _create_role_record(name, session)
     return db_role
 
-def add_role(name: str, session: Session):
+def _create_role_record(name: str, session: Session):
     name = name.upper()
     db_role = Role(
         name=name
@@ -33,5 +33,5 @@ def get_or_create_role(role_name: str, session: Session):
     if role:
         return role
     else:
-        new_role = add_role(role_name, session)
+        new_role = _create_role_record(role_name, session)
         return new_role

@@ -11,7 +11,10 @@ authRouter = APIRouter(
 
 @authRouter.post("/register")
 def register_user(new_user: NewUser, session: SessionDep):
-    user = create_user(new_user=new_user, session=session)
+    user = create_user(
+        new_user = new_user, 
+        session = session
+    )
 
     return {"response": user}
 

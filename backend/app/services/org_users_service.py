@@ -6,10 +6,13 @@ from app.models.org_user import OrgUser
 from app.services.role_service import get_or_create_role
 from .org_service import get_or_create_org
 from fastapi import HTTPException
-from sqlalchemy import Select
+from sqlalchemy import select
 
 def get_org_user(org_id: str, user_id: str, session: Session):
-    stmt = Select(OrgUser).where(OrgUser.org_id == org_id).where(OrgUser.user_id == user_id)
+    stmt = select(OrgUser).where(
+        OrgUser.org_id == org_id,
+        OrgUser.user_id == user_id
+    )
     org_user = session.scalar(stmt)
     return org_user
 

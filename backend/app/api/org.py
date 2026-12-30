@@ -9,6 +9,6 @@ orgRouter = APIRouter(
 )
 
 @orgRouter.post("/add")
-def add_role(new_org: NewOrg, session: SessionDep):
+def add_org(new_org: NewOrg, session: SessionDep):
     res = create_org(new_org.name, session)
     return {"response": res}

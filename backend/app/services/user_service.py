@@ -50,12 +50,12 @@ def create_user(new_user: NewUser, session: Session):
     session.refresh(db_user)
     return db_user.view_user()
 
-def login_user(userLogin: UserLogin, session: Session):
-    existing_user = get_user_by_email(email=userLogin.email, session=session)
+def login_user(user_login: UserLogin, session: Session):
+    existing_user = get_user_by_email(email=user_login.email, session=session)
     if not existing_user:
         raise HTTPException(status_code=401, detail="User not found")
 
-    is_password_matched = verify_password(userLogin.password, existing_user.hashed_password)
+    is_password_matched = verify_password(user_login.password, existing_user.hashed_password)
 
     if is_password_matched == False:
         raise HTTPException(status_code=401, detail="Email and password mismatch")
