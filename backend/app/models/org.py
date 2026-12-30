@@ -1,13 +1,11 @@
-
-
 from app.db.base import Base
 from sqlalchemy.orm import Mapped, mapped_column
 import uuid
 from sqlalchemy import String
 
 
-class Organization(Base):
-    __tablename__ = "organizations"
+class Org(Base):
+    __tablename__ = "orgs"
 
     id: Mapped[uuid.UUID] = mapped_column(
         primary_key=True,

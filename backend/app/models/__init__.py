@@ -1,5 +1,11 @@
 from .user import User
 from .role import Role
-from .organization import Organization
+from .org import Org
+from .org_user import OrgUser
 
-__all__ = ["User", "Role", "Organization"]
+__all__ = [
+    "User", 
+    "Role", 
+    "Org",
+    "OrgUser"
+]

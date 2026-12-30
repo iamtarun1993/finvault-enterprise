@@ -1,14 +1,16 @@
 from fastapi import APIRouter
 from .auth import authRouter
 from .role import roleRouter
-from .organization import orgRouter
+from .org import orgRouter
+from .org_users import orgUsersRouter
 
 apiRouter = APIRouter()
 
 routers = [
     authRouter,
     roleRouter,
-    orgRouter
+    orgRouter,
+    orgUsersRouter
 ]
 
 for router in routers:

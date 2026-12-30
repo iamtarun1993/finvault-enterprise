@@ -1,5 +1,5 @@
 from pydantic import BaseModel
 
 
-class NewOrganization(BaseModel):
+class NewOrg(BaseModel):
     name: str
