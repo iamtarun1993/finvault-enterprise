@@ -1,4 +1,5 @@
 from dotenv import load_dotenv
+
 load_dotenv()
 
 from fastapi import FastAPI, APIRouter
@@ -8,6 +9,9 @@ from app.db.session import ensure_database_exits, engine
 from app.db.base import Base
 import app.models # Automatically loads all models registered in app/models/__init__.py
 from app.api import auth
+from app.api import role
+from app.api import organization
+
 
 
 async def lifespan(app: FastAPI):
@@ -26,6 +30,8 @@ api_router = APIRouter(
 )
 
 api_router.include_router(auth.router)
+api_router.include_router(role.router)
+api_router.include_router(organization.router)
 
 @api_router.get("/health")
 def health_check():
