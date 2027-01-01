@@ -5,6 +5,12 @@ answering questions using retrieval-augmented generation (RAG). It stores
 document chunks in Qdrant and retrieves them with a hybrid of dense semantic
 search and sparse BM25 search.
 
+This is the document-ingestion and question-answering service; user
+registration and login are handled by the separate
+[backend service](../backend/README.md). See the
+[repository README](../README.md) for the overall project layout and local
+service startup.
+
 ## Requirements
 
 - Python 3.13 or newer
